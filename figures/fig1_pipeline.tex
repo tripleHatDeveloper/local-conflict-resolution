@@ -1,0 +1,47 @@
+\documentclass[border=2pt]{standalone}
+\usepackage[scaled=0.95]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usetikzlibrary{arrows.meta,backgrounds}
+\begin{document}
+\begin{tikzpicture}[font=\footnotesize,
+  box/.style={draw=black!70, fill=gray!10, rounded corners=3pt, line width=0.7pt, align=center, inner sep=3pt},
+  src/.style={box, draw=blue!60!black, fill=blue!10},
+  encs/.style={box, draw=teal!60!black, fill=teal!14},
+  loc/.style={box, draw=orange!75!black, fill=orange!22},
+  ver/.style={box, draw=green!45!black, fill=green!16},
+  resb/.style={box, draw=green!40!black, fill=green!32, line width=1pt},
+  arr/.style={-{Stealth[length=2.4mm,width=1.9mm]}, line width=0.9pt, draw=black!80},
+  yesarr/.style={arr, draw=green!45!black},
+  noarr/.style={arr, draw=red!70!black},
+  lab/.style={font=\small}]
+\node[font=\small\bfseries, text=blue!40!black] at (7.35,4.35) {uncertain, heterogeneous data $\Rightarrow$ one consistent base with provenance};
+% sources
+\node[src, minimum width=1.7cm, minimum height=0.9cm] (s1) at (0.85,3.3) {Source 1\\estimates};
+\node[src, minimum width=1.7cm, minimum height=0.9cm] (s2) at (0.85,2.1) {Source 2\\estimates};
+\node[src, minimum width=1.7cm, minimum height=0.9cm] (sh) at (0.85,0.9) {Source $h$\\estimates};
+% encoding
+\node[encs, minimum width=2.2cm, minimum height=3.6cm] (enc) at (3.55,2.1) {Encoding\\constraints $\Sigma$,\\estimates $E$,\\weights $w$};
+% container
+\begin{scope}[on background layer]
+\draw[dashed, draw=orange!70!black, fill=orange!6, rounded corners=5pt, line width=0.8pt] (4.975,-0.45) rectangle (12.325,3.75);
+\end{scope}
+\node[font=\footnotesize\itshape, text=orange!60!black] at (8.65,3.5) {Local resolution with global verification};
+% main row
+\node[loc, minimum width=1.85cm, minimum height=1.8cm] (d) at (6.2,2.1) {Local conflict\\discovery in\\covers of\\thickness $k$};
+\node[loc, minimum width=1.85cm, minimum height=1.8cm] (r) at (8.65,2.1) {Minimal-loss\\resolution:\\hitting set or\\MaxSAT};
+\node[ver, minimum width=1.85cm, minimum height=1.8cm] (v) at (11.1,2.1) {Global\\verification:\\$\Sigma\cup(E\setminus R)$\\consistent?};
+\node[resb, minimum width=1.8cm, minimum height=1.8cm] (res) at (14.25,2.1) {Resolved base\\and verdicts};
+% arrows: sources -> encoding (straight, horizontal)
+\foreach \s in {s1,s2,sh} {\draw[arr] (\s.east) -- (\s.east -| enc.west);}
+\draw[arr] (enc.east |- d.west) -- (d.west);
+\draw[arr] (d.east) -- node[lab, above=1pt] {$\mathcal{F}$} (r.west);
+\draw[arr] (r.east) -- node[lab, above=1pt] {$R$} (v.west);
+\draw[yesarr] (v.east) -- node[lab, above=2pt, pos=0.8, text=green!40!black] {yes} (res.west);
+% feedback loop (orthogonal, one arrowhead)
+\draw[noarr] (v.south) -- ++(0,-0.65) coordinate (c) -| (r.south);
+\node[font=\footnotesize\itshape, align=center, text=red!60!black] at (9.875,-0.08) {no: a conflict was missed;\\add it to $\mathcal{F}$ and repeat};
+\end{tikzpicture}
+\end{document}

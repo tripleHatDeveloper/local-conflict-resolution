@@ -1,8 +1,8 @@
 # local-conflict-resolution
 
-Data, encodings and code for resolving conflicts in multi-source data by searching for conflicts in small neighbourhoods and checking the result with one global consistency check.
+Data, encodings and code for resolving conflicts in multi-source data by searching for conflicts in small neighbourhoods and checking the result with one global consistency check. The repository accompanies the manuscript *Local conflict resolution for exact and scalable fusion of multi-source environmental data* (O. Doukari and T. Bacnak).
 
-The real case is a flood block from the Hérault valley (47 parcels, 70 water-level estimates, 54,845 clauses). The other experiments use a generator of synthetic grids with flow constraints.
+The real case is a flood block from the Hérault valley (47 parcels, 70 water-level estimates, 54,845 clauses). The other experiments use a generator of synthetic grids with flow constraints, up to 200 x 200 parcels and 11,956 estimates.
 
 ## Layout
 
@@ -11,9 +11,10 @@ data/flood_block/     clause files and adjacency list of the real block
 model/                lifted model (difference constraints) built from the clause files
 encodings/asp/        ASP programs (values, thresholds, difference logic) and the facts of the real block
 code/                 Python modules and scripts
+scaling/              scripts of the scaling study (self-contained) and their README
 c-implementation/     C program for local resolution with Reiter's hitting-set algorithm
-results/              outputs of the experiments (json)
-figures/              scripts for the figures and tables, and the generated files in figures/output/
+results/              outputs of the experiments (json); results/scaling/ holds the raw and merged results of the scaling study
+figures/              scripts and sources of the figures and tables, and the generated files in figures/output/
 ```
 
 ## Data
@@ -35,13 +36,13 @@ Python 3.10 or later.
 
 ```
 python -m venv .venv
-source .venv/bin/activate
+source .venv/bin/activate          # Windows PowerShell: .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
-Tested with python-sat 1.9, clingo 5.8, clingo-dl 1.5, ortools 9.15, z3-solver 5.1, networkx 3.6 and matplotlib 3.10.
+Tested with python-sat 1.9, clingo 5.8, clingo-dl 1.5, ortools 9.15, z3-solver 5.1, networkx 3.6 and matplotlib 3.10. The scaling study needs two packages only: `pip install -r scaling/requirements.txt` (python-sat and psutil).
 
-All scripts are run from the repository root and find their files through `code/paths.py`.
+All scripts are run from the repository root. The scripts of `code/` and `figures/` find their files through `code/paths.py`; the scripts of `scaling/` import their modules from `scaling/` itself.
 
 ## Real block
 
@@ -95,6 +96,25 @@ Solver names are those of PySAT (`cadical195`, `cadical153`, `glucose3`, `glucos
 
 Most of these runs take minutes and some take much longer; the outputs computed here are in `results/`, and `summarize_confinement.py` and `summarize_structures.py` print summaries of them.
 
+## Scaling study
+
+`scaling/` holds the scripts that measure the time to a verified minimum-cardinality removal set on synthetic grids of side 8 to 200, for global enumeration (GE), the global loop (GL), whole-instance MaxSAT (WI) and four levels of local resolution (LD, +SH, +NM, LR_k). The raw results of the runs reported in the manuscript are in `results/scaling/raw/` and the merged tables in `results/scaling/merged/`.
+
+Check the installation (about one minute; it must report `0 different` and `0` disagreements on the optimum):
+
+```
+python scaling/run_scaling.py --sizes 8,10 --seeds 0-1 --limit 60 --ab-limit 20 --core-radius 2 --out results/scaling/check.json
+python scaling/merge_results.py results/scaling/check.json --reference scaling/reference_results.json --outdir results/scaling/check
+```
+
+Rebuild the merged tables from the raw results (a few seconds):
+
+```
+python scaling/merge_results.py results/scaling/raw/*.json --reference scaling/reference_results.json --outdir results/scaling/merged
+```
+
+Running the experiments again takes hours to days and up to 21.5 GB of memory on the largest instance; the commands, the options and the table of the raw files are in `scaling/README.md`.
+
 ## C program
 
 `c-implementation/` holds the C sources of the program that computes minimal removal sets with Reiter's hitting-set algorithm on local parts of the space. It reads the clause files of `data/flood_block/` and the two input files `graphe.don` (adjacency) and `parcelles.don` (parcel identifiers) kept next to the sources.
@@ -110,15 +130,18 @@ The core radius `r` and the thickness `k` of the covers are read from standard i
 ## Figures and tables
 
 ```
-python figures/fig_pipeline.py     # overview diagram
+python figures/fig_pipeline.py     # earlier overview diagram (matplotlib)
 python figures/fig_locality.py     # small example of a conflict seen through covers of two thicknesses
-python figures/make_figures.py     # block graph, recall and validity curves, structures, encodings
+python figures/make_figures.py     # block graph, recall and validity curves, structures, encodings (earlier versions of the first two)
+python figures/fig_block.py        # block graph used in the manuscript (verdict by shape, conflicts in black, groups of parcels in conflict)
+python figures/fig_recall.py       # recall and validity curves used in the manuscript (one marker and line style per noise level)
 python figures/make_tables.py      # scaling table of the encodings
+pdflatex -output-directory figures/output figures/fig1_pipeline.tex     # the pipeline figure of the manuscript and the graphical abstract (TikZ)
 ```
 
-The generated files are written to `figures/output/`.
+Run `make_figures.py` before `fig_block.py` and `fig_recall.py`, which replace the two earlier versions that it writes. The generated files are written to `figures/output/`, where `fig1_pipeline.pdf` is also the graphical abstract of the submission.
 
-## License
+## Licence
 
 Code: MIT (see `LICENSE`).
-Data, model and results: CC BY 4.0 (see `LICENSE-DATA`).
+Data, model and results, including the raw results of the scaling study: CC BY 4.0 (see `LICENCE-DATA`).

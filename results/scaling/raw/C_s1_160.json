@@ -1,0 +1,1 @@
+[{"opt": 2493, "time": 2617.5177444000146, "estimates": 7628, "peak_mb": 13225, "status": "ok", "n": 160, "seed": 1, "method": "C", "limit": 28800.0, "solver": "cadical153", "core_radius": null, "thickness": null, "platform": "Windows-10-10.0.19042-SP0", "cpus": 12, "python": "3.14.7"}]
