@@ -17,7 +17,7 @@
   yesarr/.style={arr, draw=green!45!black},
   noarr/.style={arr, draw=red!70!black},
   lab/.style={font=\small}]
-\node[font=\small\bfseries, text=blue!40!black] at (7.35,4.35) {uncertain, heterogeneous data $\Rightarrow$ one consistent base with provenance};
+\node[font=\small\bfseries, text=blue!40!black] at (7.75,4.35) {uncertain, heterogeneous data $\Rightarrow$ one consistent base with provenance};
 % sources
 \node[src, minimum width=1.7cm, minimum height=0.9cm] (s1) at (0.85,3.3) {Source 1\\estimates};
 \node[src, minimum width=1.7cm, minimum height=0.9cm] (s2) at (0.85,2.1) {Source 2\\estimates};
@@ -33,13 +33,13 @@
 \node[loc, minimum width=1.85cm, minimum height=1.8cm] (d) at (6.2,2.1) {Local conflict\\discovery in\\covers of\\thickness $k$};
 \node[loc, minimum width=1.85cm, minimum height=1.8cm] (r) at (8.65,2.1) {Minimal-loss\\resolution:\\hitting set or\\MaxSAT};
 \node[ver, minimum width=1.85cm, minimum height=1.8cm] (v) at (11.1,2.1) {Global\\verification:\\$\Sigma\cup(E\setminus R)$\\consistent?};
-\node[resb, minimum width=1.8cm, minimum height=1.8cm] (res) at (14.25,2.1) {Resolved base\\and verdicts};
+\node[resb, minimum width=1.8cm, minimum height=1.8cm] (res) at (14.6,2.1) {Resolved base\\and verdicts};
 % arrows: sources -> encoding (straight, horizontal)
 \foreach \s in {s1,s2,sh} {\draw[arr] (\s.east) -- (\s.east -| enc.west);}
 \draw[arr] (enc.east |- d.west) -- (d.west);
 \draw[arr] (d.east) -- node[lab, above=1pt] {$\mathcal{F}$} (r.west);
 \draw[arr] (r.east) -- node[lab, above=1pt] {$R$} (v.west);
-\draw[yesarr] (v.east) -- node[lab, above=2pt, pos=0.8, text=green!40!black] {yes} (res.west);
+\draw[yesarr] (v.east) -- node[lab, above=2pt, pos=0.5, text=green!40!black] {yes} (res.west);
 % feedback loop (orthogonal, one arrowhead)
 \draw[noarr] (v.south) -- ++(0,-0.65) coordinate (c) -| (r.south);
 \node[font=\footnotesize\itshape, align=center, text=red!60!black] at (9.875,-0.08) {no: a conflict was missed;\\add it to $\mathcal{F}$ and repeat};
